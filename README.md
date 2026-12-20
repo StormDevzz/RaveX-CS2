@@ -92,39 +92,39 @@ RaveX_CS2/
 ## Features
 
 ### Combat Tab
-- **Aimbot** — Head/Neck/Chest/Smart bone targeting, FOV radius, smooth aim, deadzone, max distance, hit chance, dynamic FOV, visible check, target lock, instant kill (auto-fire when on target), RCS compensation
-- **TriggerBot** — Instant fire when crosshair is on enemy, configurable delay, visible check option, instant kill (aims to head before shooting)
-- **AntiAim** — Yaw spin speed, pitch offset
-- **AutoKnife** — Auto-switch to knife when enemy is within distance
+- **Aimbot** - Head/Neck/Chest/Smart bone targeting, FOV radius, smooth aim, deadzone, max distance, hit chance, dynamic FOV, visible check, target lock, instant kill (auto-fire when on target), RCS compensation
+- **TriggerBot** - Instant fire when crosshair is on enemy, configurable delay, visible check option, instant kill (aims to head before shooting)
+- **AntiAim** - Yaw spin speed, pitch offset
+- **AutoKnife** - Auto-switch to knife when enemy is within distance
 
 ### Render Tab
-- **ESP** — 2D box (fill, lines, rounding), 3D box, skeleton, health bar, player name, view direction, team filter
-- **Tracers** — Lines from crosshair to enemy head, team filter
-- **Shot Line** — Bullet trajectory line with impact marker (head/neck/body colors)
-- **Chams** — Filled model coloring (Neon, Glass, Wireframe, Flat styles), players/weapons/bomb, visible and occluded colors
-- **NoFlash** — Removes flashbang effect
-- **NoSmoke** — Removes smoke grenades
-- **NoSky** — Disables sky rendering (r_sky)
-- **NoFog** — Disables fog (fog_enable, fog_override)
-- **NoShadows** — Disables shadows (r_shadows, cl_csm_cascade_count)
-- **Low Poly Models** — Reduces model LOD (cl_lod)
-- **Disable Post Processing** — Disables post-processing (mat_postprocess_enable)
-- **No Ragdolls** — Disables ragdolls (cl_ragdoll_enable, phys_ragdoll)
-- **HitMark** — Animated crosshair hitmarker on enemy damage
-- **HandFov** — Viewmodel FOV and offset adjustment
-- **FreeLook** — Third-person camera (requires sv_cheats)
+- **ESP** - 2D box (fill, lines, rounding), 3D box, skeleton, health bar, player name, view direction, team filter
+- **Tracers** - Lines from crosshair to enemy head, team filter
+- **Shot Line** - Bullet trajectory line with impact marker (head/neck/body colors)
+- **Chams** - Filled model coloring (Neon, Glass, Wireframe, Flat styles), players/weapons/bomb, visible and occluded colors
+- **NoFlash** - Removes flashbang effect
+- **NoSmoke** - Removes smoke grenades
+- **NoSky** - Disables sky rendering (r_sky)
+- **NoFog** - Disables fog (fog_enable, fog_override)
+- **NoShadows** - Disables shadows (r_shadows, cl_csm_cascade_count)
+- **Low Poly Models** - Reduces model LOD (cl_lod)
+- **Disable Post Processing** - Disables post-processing (mat_postprocess_enable)
+- **No Ragdolls** - Disables ragdolls (cl_ragdoll_enable, phys_ragdoll)
+- **HitMark** - Animated crosshair hitmarker on enemy damage
+- **HandFov** - Viewmodel FOV and offset adjustment
+- **FreeLook** - Third-person camera (requires sv_cheats)
 
 ### Movement Tab
-- **BHop** — Auto jump on ground contact
-- **Strafe** — Air strafe with A/D based on mouse movement
+- **BHop** - Auto jump on ground contact
+- **Strafe** - Air strafe with A/D based on mouse movement
 
 ### HUD Tab
-- **FPS Counter** — FPS overlay in top-left corner
-- **Session Timer** — Session time overlay in top-right corner
-- **Watermark** — RaveX version watermark with logo in top-left corner (framed)
+- **FPS Counter** - FPS overlay in top-left corner
+- **Session Timer** - Session time overlay in top-right corner
+- **Watermark** - RaveX version watermark with logo in top-left corner (framed)
 
 ### Misc Tab
-- **AutoTwerk** — Auto crouch spam with detectable crouch key
+- **AutoTwerk** - Auto crouch spam with detectable crouch key
 - Menu key binding, theme switching (light/dark), toggle sound
 
 ### Config Tab
@@ -143,8 +143,8 @@ Offsets are loaded from JSON dumps placed in:
 `C:\Users\<User>\Documents\RaveX\Offsets\`
 
 Required files:
-- `offsetsDump.json` — Base offsets (viewMatrix, entityList, etc.)
-- `clientDump.json` — Client field offsets (m_iHealth, m_iTeamNum, m_bGlowing, etc.)
+- `offsetsDump.json` - Base offsets (viewMatrix, entityList, etc.)
+- `clientDump.json` - Client field offsets (m_iHealth, m_iTeamNum, m_bGlowing, etc.)
 
 ## Requirements
 
@@ -156,5 +156,5 @@ Required files:
 
 - All source files use `.hpp` extension for C++ headers
 - No comments in source code (stripped for repository release)
-- External cheat — runs as DLL overlay, does not modify game memory directly for aimbot (writes view angles via memory)
+- External cheat - runs as DLL overlay, does not modify game memory directly for aimbot (writes view angles via memory)
 - ConVar manipulation used for NoRender modules (fog, shadows, post-processing, etc.)
