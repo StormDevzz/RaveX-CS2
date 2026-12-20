@@ -1,4 +1,4 @@
-﻿#include "gui.hpp"
+#include "gui.hpp"
 
 #include <Windows.h>
 #include <d3d11.h>
@@ -185,12 +185,12 @@ static bool g_captureMenuKey = false;
 static bool g_keyDown[256] = { false };
 static bool g_captureSnapshotReady = false;
 
-const char* const aimingTypes[] = { "??????", "????????? ?????" };
-const char* const hitSoundItems[] = { "???????", "???????", "????????" };
-const char* const aimbotButtons[] = { "????", "????? ?????? ????", "?????? ?????? ????" };
-const char* const espTeamItems[] = { "?????", "????????", "???" };
-const char* const chamsStyleItems[] = { "???? (Glow)", "?????? (Glass)", "????? (Wireframe)", "??????? (Flat)" };
-const char* const bonePriorityItems[] = { "??????", "???", "???? (?????)", "????? (?????? + ????)" };
+const char* const aimingTypes[] = { "Голова", "Ближайшая кость" };
+const char* const hitSoundItems[] = { "Выключен", "Щелчок", "Колокол" };
+const char* const aimbotButtons[] = { "Авто", "Левая кнопка мыши", "Правая кнопка мыши" };
+const char* const espTeamItems[] = { "Враги", "Союзники", "Все" };
+const char* const chamsStyleItems[] = { "Неон (Glow)", "Стекло (Glass)", "Сетка (Wireframe)", "Плоский (Flat)" };
+const char* const bonePriorityItems[] = { "Голова", "Шея", "Тело (грудь)", "Умный (голова + тело)" };
 
 
 static float g_tabAnimElapsed = 1.f;
@@ -452,7 +452,7 @@ static bool g_bindSnapshotReady = false;
 static bool g_bindSnapshot[256] = { false };
 
 static void KeyBindRow(const char* id, int* key, const char* label) {
-	const char* keyName = (key && *key != 0) ? RaveKeyName(static_cast<unsigned short>(*key)) : "???";
+	const char* keyName = (key && *key != 0) ? RaveKeyName(static_cast<unsigned short>(*key)) : "Нет";
 
 	ImGui::PushID(id);
 	if (ImGui::Button(keyName, ImVec2(100.f, 0.f))) {
@@ -470,19 +470,19 @@ static void KeyBindRow(const char* id, int* key, const char* label) {
 				g_bindSnapshot[vk] = (GetAsyncKeyState(vk) & 0x8000) != 0;
 			g_bindSnapshotReady = true;
 		}
-		ImGui::TextUnformatted("??????? ????? ???????...");
-		ImGui::TextDisabled("??? / Delete � ????? ????");
+		ImGui::TextUnformatted("Нажмите любую клавишу...");
+		ImGui::TextDisabled("ПКМ / Delete - сброс бинда");
 		ImGui::Separator();
 
 		bool bound = false;
-		if (ImGui::Button("????? ????", ImVec2(140.f, 26.f))) {
+		if (ImGui::Button("Сброс бинда", ImVec2(140.f, 26.f))) {
 			*key = 0;
 			config.markDirty();
 			LogRave(std::string("bind cleared: ") + id);
 			bound = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("??????", ImVec2(80.f, 26.f))) {
+		if (ImGui::Button("Отмена", ImVec2(80.f, 26.f))) {
 			bound = true;
 		}
 
@@ -540,10 +540,10 @@ static void KeyBindRow(const char* id, int* key, const char* label) {
 	ImGui::TextUnformatted(label);
 	ImGui::SameLine(190.f);
 	ImGui::PushID(label);
-	ImGui::ColorEdit4("�����", &enemyColor.x, flags);
+	ImGui::ColorEdit4("Враги", &enemyColor.x, flags);
 	if (showTeam) {
 		ImGui::SameLine();
-		ImGui::ColorEdit4("��������", &teamColor.x, flags);
+		ImGui::ColorEdit4("Союзники", &teamColor.x, flags);
 	}
 	ImGui::PopID();
 	if (ImGui::IsItemDeactivatedAfterEdit())
@@ -556,10 +556,10 @@ static void KeyBindRow(const char* id, int* key, const char* label) {
 static void DrawCombatTab() {
 	BeginAnimatedSection(0);
 	ToggleRow("##triggerbot", &menu::bEnableTriggerbot, menu::animTriggerbot, "Triggerbot");
-	KeyBindRow("##kbtriggerbot", &options::kbTriggerbot, "����");
-	ImGui::TextDisabled("����-����� ����� ������ �� �����");
+	KeyBindRow("##kbtriggerbot", &options::kbTriggerbot, "Бинд");
+	ImGui::TextDisabled("Авто-клик при наведении прицела на цель");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderInt("�������� (��)", &options::triggerbotDelay, 0, 1000);
+	ImGui::SliderInt("Задержка (мс)", &options::triggerbotDelay, 0, 1000);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
@@ -568,52 +568,52 @@ static void DrawCombatTab() {
 
 	BeginAnimatedSection(1);
 	ToggleRow("##aimbot", &menu::bEnableAim, menu::animAim, "Aimbot");
-	KeyBindRow("##kbaimbot", &options::kbAimbot, "����");
+	KeyBindRow("##kbaimbot", &options::kbAimbot, "Бинд");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::Combo("���������", &options::aimButton, aimbotButtons, IM_ARRAYSIZE(aimbotButtons));
+	ImGui::Combo("Активация", &options::aimButton, aimbotButtons, IM_ARRAYSIZE(aimbotButtons));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::Combo("������� �����", &options::aimBonePriority, bonePriorityItems, IM_ARRAYSIZE(bonePriorityItems));
+	ImGui::Combo("Целевая кость", &options::aimBonePriority, bonePriorityItems, IM_ARRAYSIZE(bonePriorityItems));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("������ FOV", &options::radiusFOV, 10.f, 600.f, "%.0f ���");
+	ImGui::SliderFloat("Радиус FOV", &options::radiusFOV, 10.f, 600.f, "%.0f пикс");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("���������", &options::smoothness, 1.0f, 30.f, "%.1f");
+	ImGui::SliderFloat("Плавность", &options::smoothness, 1.0f, 30.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::Checkbox("���������� ���� FOV", &menu::bFOV);
+	ImGui::Checkbox("Показывать круг FOV", &menu::bFOV);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 
-	ToggleRow("##aim-visible", &menu::bAimbotVisibleCheck, menu::animAimVisible, "�������� ���������");
-	ImGui::TextDisabled("������ ������� �����");
-	ToggleRow("##aim-lock", &menu::bAimbotTargetLock, menu::animAimLock, "�������� ����");
-	ImGui::TextDisabled("�� �������� ����� ��������");
-	ToggleRow("##instantkill", &menu::bInstantKill, menu::animInstantKill, "���������� ������� (������)");
-	ImGui::TextDisabled("����-������� � ������ ��� ������� ���� / ������� Triggerbot � ������");
+	ToggleRow("##aim-visible", &menu::bAimbotVisibleCheck, menu::animAimVisible, "Проверка видимости");
+	ImGui::TextDisabled("Только видимые цели");
+	ToggleRow("##aim-lock", &menu::bAimbotTargetLock, menu::animAimLock, "Фиксация цели");
+	ImGui::TextDisabled("Не менять цель при наведении");
+	ToggleRow("##instantkill", &menu::bInstantKill, menu::animInstantKill, "Быстрая реакция (Instant)");
+	ImGui::TextDisabled("Авто-выстрел при наведении на цель / помощь Triggerbot");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("??????? ???? (????????)", &options::aimDeadzone, 0.f, 100.f, "%.1f");
+	ImGui::SliderFloat("Мертвая зона (пиксели)", &options::aimDeadzone, 0.f, 100.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("????. ?????????", &options::aimMaxDistance, 100.f, 20000.f, "%.0f ??.");
+	ImGui::SliderFloat("Макс. дистанция", &options::aimMaxDistance, 100.f, 20000.f, "%.0f ед.");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderInt("???? ????????? ? ?????? (%%)", &options::aimHitChance, 0, 100);
+	ImGui::SliderInt("Шанс попадания в голову (%%)", &options::aimHitChance, 0, 100);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ToggleRow("##aim-dynfov", &menu::aimDynamicFOV, menu::animAimDynFov, "???????????? FOV");
+	ToggleRow("##aim-dynfov", &menu::aimDynamicFOV, menu::animAimDynFov, "Динамический FOV");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("???. ????????? FOV", &options::aimMinFOVDistance, 10.f, 2000.f, "%.0f");
+	ImGui::SliderFloat("Мин. дистанция FOV", &options::aimMinFOVDistance, 10.f, 2000.f, "%.0f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("????. ????????? FOV", &options::aimMaxFOVDistance, 10.f, 5000.f, "%.0f");
+	ImGui::SliderFloat("Макс. дистанция FOV", &options::aimMaxFOVDistance, 10.f, 5000.f, "%.0f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
@@ -622,14 +622,14 @@ static void DrawCombatTab() {
 
 	BeginAnimatedSection(2);
 	ToggleRow("##antiaim", &menu::bEnableAntiAim, menu::animAntiAim, "AntiAim");
-	KeyBindRow("##kbantiaim", &options::kbAntiAim, "����");
-	ImGui::TextDisabled("������ ������ ��� ������ �������, �� ������ �� ������");
+	KeyBindRow("##kbantiaim", &options::kbAntiAim, "Бинд");
+	ImGui::TextDisabled("Вращение модели для других игроков");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("�������� �������� (Yaw)", &options::antiAimYawSpeed, 0.f, 720.f, "%.0f �/�");
+	ImGui::SliderFloat("Скорость вращения (Yaw)", &options::antiAimYawSpeed, 0.f, 720.f, "%.0f град/с");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("�������� ������� (Pitch)", &options::antiAimPitchOffset, -89.f, 89.f, "%.1f �");
+	ImGui::SliderFloat("Смещение наклона (Pitch)", &options::antiAimPitchOffset, -89.f, 89.f, "%.1f град");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
@@ -638,10 +638,10 @@ static void DrawCombatTab() {
 
 	BeginAnimatedSection(3);
 	ToggleRow("##autoknife", &menu::bEnableAutoKnife, menu::animAutoKnife, "AutoKnife");
-	KeyBindRow("##kbautoknife", &options::kbAutoKnife, "????");
-	ImGui::TextDisabled("????-???????????? ?? ??? ????? ???? ?????");
+	KeyBindRow("##kbautoknife", &options::kbAutoKnife, "Бинд");
+	ImGui::TextDisabled("Авто-переключение на нож вблизи цели");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderInt("?????????", &options::autoKnifeDistance, 100, 1000, "%d ??.");
+	ImGui::SliderInt("Дистанция", &options::autoKnifeDistance, 100, 1000, "%d ед.");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
@@ -654,53 +654,53 @@ static void DrawRenderTab() {
 
 	BeginAnimatedSection(0);
 	ToggleRow("##chams", &menu::bEnableChams, menu::animChams, "Chams");
-	KeyBindRow("##kbChams", &options::kbChams, "����");
+	KeyBindRow("##kbChams", &options::kbChams, "Бинд");
 	ImGui::SetNextItemWidth(160.f);
-	ImGui::Combo("����� Chams", &menu::chamsStyle, chamsStyleItems, IM_ARRAYSIZE(chamsStyleItems));
+	ImGui::Combo("Стиль Chams", &menu::chamsStyle, chamsStyleItems, IM_ARRAYSIZE(chamsStyleItems));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(130.f);
-	ImGui::Combo("������", &menu::chamsPlayersMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
+	ImGui::Combo("Игроки", &menu::chamsPlayersMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::Checkbox("������", &menu::bChamsWeapons);
+	ImGui::Checkbox("Оружие", &menu::bChamsWeapons);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("�����", &menu::bChamsBomb);
+	ImGui::Checkbox("Бомба", &menu::bChamsBomb);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ColorRow("���� (�������)", options::chamsColorEnemy, options::chamsColorTeam, true);
-	ColorRow("���� (�� ������)", options::chamsColorEnemyOccluded, options::chamsColorTeamOccluded, true);
-	ColorRow("���� ������", options::chamsColorWeapon, options::chamsColorWeapon, false);
-	ColorRow("���� �����", options::chamsColorBomb, options::chamsColorBomb, false);
-	ImGui::TextDisabled("�������� ������ (���� / ������ / ����� / �������), ������� � �� ������");
+	ColorRow("Цвет (видимый)", options::chamsColorEnemy, options::chamsColorTeam, true);
+	ColorRow("Цвет (за стеной)", options::chamsColorEnemyOccluded, options::chamsColorTeamOccluded, true);
+	ColorRow("Цвет оружия", options::chamsColorWeapon, options::chamsColorWeapon, false);
+	ColorRow("Цвет бомбы", options::chamsColorBomb, options::chamsColorBomb, false);
+	ImGui::TextDisabled("Заливка модели (Неон / Стекло / Сетка / Плоский), видимые и за стеной");
 	EndAnimatedSection();
 
 	ImGui::Separator();
 
 	BeginAnimatedSection(1);
 	ToggleRow("##handfov", &menu::bEnableHandFov, menu::animHandFov, "HandFov");
-	KeyBindRow("##kbHandFov", &options::kbHandFov, "����");
-	ImGui::TextDisabled("�������� FOV � ���������/����������� ��� (viewmodel)");
+	KeyBindRow("##kbHandFov", &options::kbHandFov, "Бинд");
+	ImGui::TextDisabled("Настройка FOV и отдаления/приближения рук (viewmodel)");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("FOV ���", &options::handFov, 40.f, 120.f, "%.0f");
+	ImGui::SliderFloat("FOV рук", &options::handFov, 40.f, 120.f, "%.0f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("��������� ��� (Y)", &options::handOffsetY, -10.f, 10.f, "%.1f");
+	ImGui::SliderFloat("Отдаление рук (Y)", &options::handOffsetY, -10.f, 10.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("�������� X (����/�����)", &options::handOffsetX, -10.f, 10.f, "%.1f");
+	ImGui::SliderFloat("Смещение X (лево/право)", &options::handOffsetX, -10.f, 10.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("�������� Z (����/�����)", &options::handOffsetZ, -10.f, 10.f, "%.1f");
+	ImGui::SliderFloat("Смещение Z (вниз/вверх)", &options::handOffsetZ, -10.f, 10.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	if (ImGui::Button("�������� HandFov", ImVec2(170.f, 28.f))) {
+	if (ImGui::Button("Сбросить HandFov", ImVec2(170.f, 28.f))) {
 		options::handFov = 68.f;
 		options::handOffsetX = 0.f;
 		options::handOffsetY = 0.f;
@@ -713,21 +713,21 @@ static void DrawRenderTab() {
 
 	BeginAnimatedSection(2);
 	ToggleRow("##freelook", &menu::bEnableFreeLook, menu::animFreeLook, "FreeLook");
-	KeyBindRow("##kbFreeLook", &options::kbFreeLook, "����");
-	ImGui::TextDisabled("��� �� �������� ���� (������� sv_cheats 1 � ���������� � ������)");
+	KeyBindRow("##kbFreeLook", &options::kbFreeLook, "Бинд");
+	ImGui::TextDisabled("Вид от третьего лица (требует sv_cheats 1 в тренировке с ботами)");
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("��������� ������", &options::freeLookDistance, 50.f, 260.f, "%.0f");
+	ImGui::SliderFloat("Дистанция камеры", &options::freeLookDistance, 50.f, 260.f, "%.0f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("������� ������ (Yaw)", &options::freeLookYaw, -180.f, 180.f, "%.0f �");
+	ImGui::SliderFloat("Поворот камеры (Yaw)", &options::freeLookYaw, -180.f, 180.f, "%.0f град");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderFloat("������ ������ (Pitch)", &options::freeLookPitch, -45.f, 45.f, "%.0f �");
+	ImGui::SliderFloat("Наклон камеры (Pitch)", &options::freeLookPitch, -45.f, 45.f, "%.0f град");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	if (ImGui::Button("�������� FreeLook", ImVec2(170.f, 28.f))) {
+	if (ImGui::Button("Сбросить FreeLook", ImVec2(170.f, 28.f))) {
 		options::freeLookDistance = 130.f;
 		options::freeLookYaw = 0.f;
 		options::freeLookPitch = 0.f;
@@ -739,52 +739,52 @@ static void DrawRenderTab() {
 
 	BeginAnimatedSection(1);
 	ToggleRow("##esp", &menu::bEnableESP, menu::animESP, "ESP");
-	KeyBindRow("##kbESP", &options::kbESP, "����");
+	KeyBindRow("##kbESP", &options::kbESP, "Бинд");
 	ImGui::SetNextItemWidth(160.f);
-	ImGui::Combo("������ ������", &menu::espTeamMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
+	ImGui::Combo("Фильтр команд", &menu::espTeamMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::TextDisabled("��� ������������");
+	ImGui::TextDisabled("кого подсвечивать");
 
 	ImGui::Indent();
-	ImGui::Checkbox("2D-����", &menu::bEnableBox2D);
+	ImGui::Checkbox("2D-бокс", &menu::bEnableBox2D);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("�����", &menu::bEnableBox2DLines);
+	ImGui::Checkbox("Линии", &menu::bEnableBox2DLines);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("�������", &menu::bEnableBox2DFill);
+	ImGui::Checkbox("Заливка", &menu::bEnableBox2DFill);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(140.f);
-	ImGui::SliderFloat("����������", &options::box2DRounding, 0.f, 12.f, "%.1f");
+	ImGui::SliderFloat("Скругление", &options::box2DRounding, 0.f, 12.f, "%.1f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 
-	ImGui::Checkbox("3D-����", &menu::bEnableBox3D);
+	ImGui::Checkbox("3D-бокс", &menu::bEnableBox3D);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("������", &menu::bEnableSkeleton);
+	ImGui::Checkbox("Скелет", &menu::bEnableSkeleton);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("����� � ����", &menu::bEnableLines);
+	ImGui::Checkbox("Линия к цели", &menu::bEnableLines);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 
-	ImGui::Checkbox("������ ��������", &menu::bEnableHealth);
+	ImGui::Checkbox("Полоса здоровья", &menu::bEnableHealth);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("��� ������", &menu::bEnableName);
+	ImGui::Checkbox("Имя игрока", &menu::bEnableName);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SameLine();
-	ImGui::Checkbox("����������� �������", &menu::bEnableDirection);
+	ImGui::Checkbox("Направление взгляда", &menu::bEnableDirection);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::Unindent();
@@ -792,62 +792,62 @@ static void DrawRenderTab() {
 
 	BeginAnimatedSection(2);
 	ToggleRow("##tracers", &menu::bEnableTracers, menu::animTracers, "Tracers");
-	KeyBindRow("##kbTracers", &options::kbTracers, "����");
+	KeyBindRow("##kbTracers", &options::kbTracers, "Бинд");
 	ImGui::SetNextItemWidth(160.f);
-	ImGui::Combo("������� ��� Tracers", &menu::tracerTeamMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
+	ImGui::Combo("Команды для Tracers", &menu::tracerTeamMode, espTeamItems, IM_ARRAYSIZE(espTeamItems));
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("����� �� ������� � ������ ����");
+	ImGui::TextDisabled("Линии от прицела к голове цели");
 
 	ToggleRow("##shotline", &menu::bEnableShotLine, menu::animShotLine, "Shot line");
-	KeyBindRow("##kbShotLine", &options::kbShotLine, "����");
+	KeyBindRow("##kbShotLine", &options::kbShotLine, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("���������� ���������� ��������");
+	ImGui::TextDisabled("Отображает траекторию выстрела");
 	EndAnimatedSection();
 
 	BeginAnimatedSection(3);
 	ToggleRow("##noflash", &menu::bEnableNoFlash, menu::animNoFlash, "No Flash");
-	KeyBindRow("##kbNoFlash", &options::kbNoFlash, "����");
+	KeyBindRow("##kbNoFlash", &options::kbNoFlash, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##nosmoke", &menu::bEnableNoSmoke, menu::animNoSmoke, "No Smoke");
-	KeyBindRow("##kbNoSmoke", &options::kbNoSmoke, "����");
+	KeyBindRow("##kbNoSmoke", &options::kbNoSmoke, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
 
 	BeginAnimatedSection(4);
 	ToggleRow("##nosky", &menu::bEnableNoSky, menu::animNoSky, "No Sky");
-	KeyBindRow("##kbNoSky", &options::kbNoSky, "����");
+	KeyBindRow("##kbNoSky", &options::kbNoSky, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##nofog", &menu::bEnableNoFog, menu::animNoFog, "No Fog");
-	KeyBindRow("##kbNoFog", &options::kbNoFog, "����");
+	KeyBindRow("##kbNoFog", &options::kbNoFog, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##noshadows", &menu::bEnableNoShadows, menu::animNoShadows, "No Shadows");
-	KeyBindRow("##kbNoShadows", &options::kbNoShadows, "����");
+	KeyBindRow("##kbNoShadows", &options::kbNoShadows, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##lowpoly", &menu::bEnableLowPolyModels, menu::animLowPolyModels, "Low Poly Models");
-	KeyBindRow("##kbLowPolyModels", &options::kbLowPolyModels, "����");
+	KeyBindRow("##kbLowPolyModels", &options::kbLowPolyModels, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##nopostprocessing", &menu::bEnableDisablePostProcessing, menu::animDisablePostProcessing, "Disable Post Processing");
-	KeyBindRow("##kbDisablePostProcessing", &options::kbDisablePostProcessing, "����");
+	KeyBindRow("##kbDisablePostProcessing", &options::kbDisablePostProcessing, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ToggleRow("##noragdolls", &menu::bEnableNoRagdolls, menu::animNoRagdolls, "No Ragdolls");
-	KeyBindRow("##kbNoRagdolls", &options::kbNoRagdolls, "����");
+	KeyBindRow("##kbNoRagdolls", &options::kbNoRagdolls, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 
 	ToggleRow("##hitmark", &menu::bEnableHitMark, menu::animHitMark, "HitMark");
-	KeyBindRow("##kbHitMark", &options::kbHitMark, "����");
+	KeyBindRow("##kbHitMark", &options::kbHitMark, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("������� � ������ ��� ���������");
+	ImGui::TextDisabled("Крестик в центре при попадании");
 	EndAnimatedSection();
 }
 
@@ -857,19 +857,19 @@ static void DrawRenderTab() {
 static void DrawMovementTab() {
 	BeginAnimatedSection(0);
 	ToggleRow("##bhop", &menu::bEnableBHop, menu::animBHop, "BHop");
-	KeyBindRow("##kbBHop", &options::kbBHop, "����");
+	KeyBindRow("##kbBHop", &options::kbBHop, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("����-������ ��� ������� �����");
+	ImGui::TextDisabled("Авто-прыжок при касании земли");
 	EndAnimatedSection();
 
 	BeginAnimatedSection(1);
 	ToggleRow("##strafe", &menu::bEnableStrafe, menu::animStrafe, "Strafe");
-	KeyBindRow("##kbStrafe", &options::kbStrafe, "����");
+	KeyBindRow("##kbStrafe", &options::kbStrafe, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("A/D �� ����������� �������� ���� � �������");
-	ImGui::TextDisabled("�������� ������ � ������ ����, ���� �������");
+	ImGui::TextDisabled("A/D по направлению движения мыши в воздухе");
+	ImGui::TextDisabled("Работает только в воздухе при прыжке");
 	EndAnimatedSection();
 }
 
@@ -879,29 +879,29 @@ static void DrawMovementTab() {
 static void DrawHudTab() {
 	BeginAnimatedSection(0);
 	ToggleRow("##fpscounter", &menu::bEnableMiscModule, menu::animMiscModule, "FPS counter");
-	KeyBindRow("##kbFPSCounter", &options::kbFPSCounter, "����");
+	KeyBindRow("##kbFPSCounter", &options::kbFPSCounter, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("HUD � ����� ������� ���� ������");
-	ImGui::Text("������� FPS: %d", g_miscFPS);
+	ImGui::TextDisabled("HUD в левом верхнем углу экрана");
+	ImGui::Text("Текущий FPS: %d", g_miscFPS);
 	EndAnimatedSection();
 
 	BeginAnimatedSection(1);
 	ToggleRow("##sessiontimer", &menu::bEnableSessionTimer, menu::animSessionTimer, "Session timer");
-	KeyBindRow("##kbSessionTimer", &options::kbSessionTimer, "����");
+	KeyBindRow("##kbSessionTimer", &options::kbSessionTimer, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("HUD � ������ ������� ����, ������������ �� ����� �����");
-	ImGui::Text("����� ������: %s", getSessionTimeString().c_str());
-	ImGui::TextDisabled("���������� ������ ���� ���������� �� ����");
+	ImGui::TextDisabled("HUD в правом верхнем углу, сбрасывается при новом запуске");
+	ImGui::Text("Время сессии: %s", getSessionTimeString().c_str());
+	ImGui::TextDisabled("Показывает время игры с момента запуска");
 	EndAnimatedSection();
 
 	BeginAnimatedSection(2);
 	ToggleRow("##watermark", &menu::bEnableWatermark, menu::animWatermark, "Watermark");
-	KeyBindRow("##kbWatermark", &options::kbFPSCounter, "����");
+	KeyBindRow("##kbWatermark", &options::kbFPSCounter, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("������� ���� � ������� ���� � ����� ������� ����");
+	ImGui::TextDisabled("Водяной знак с версией меню в левом верхнем углу");
 	EndAnimatedSection();
 }
 
@@ -911,12 +911,12 @@ static void DrawHudTab() {
 static void DrawMiscTab() {
 	BeginAnimatedSection(0);
 	ToggleRow("##autotwerk", &menu::bEnableAutoTwerk, menu::animAutoTwerk, "AutoTwerk");
-	KeyBindRow("##kbAutoTwerk", &options::kbAutoTwerk, "����");
+	KeyBindRow("##kbAutoTwerk", &options::kbAutoTwerk, "Бинд");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::Text("������� �������: %s%s", RaveKeyName(menu::crouchKey), menu::crouchKeyDetected ? " (����������)" : " (�� ���������)");
-	ImGui::TextDisabled("������� ������ � ���� ��� ����-����������� �������");
-	if (ImGui::Button("���������� ������� ������", ImVec2(220.f, 30.f))) {
+	ImGui::Text("Клавиша приседа: %s%s", RaveKeyName(menu::crouchKey), menu::crouchKeyDetected ? " (определена)" : " (по умолчанию)");
+	ImGui::TextDisabled("Нажмите присед в игре для авто-определения клавиши");
+	if (ImGui::Button("Определить клавишу заново", ImVec2(220.f, 30.f))) {
 		menu::crouchKeyDetected = false;
 		menu::crouchKey = 0x11;
 		config.markDirty();
@@ -925,25 +925,25 @@ static void DrawMiscTab() {
 
 	BeginAnimatedSection(1);
 	if (g_captureMenuKey) {
-		ImGui::TextUnformatted("������� ����� �������...");
+		ImGui::TextUnformatted("Нажмите любую клавишу...");
 	}
 	else {
-		ImGui::Text("������� ����: %s", RaveKeyName(menu::bToggleButton));
-		if (ImGui::Button("��������� �������", ImVec2(180.f, 30.f)))
+		ImGui::Text("Клавиша меню: %s", RaveKeyName(menu::bToggleButton));
+		if (ImGui::Button("Назначить клавишу", ImVec2(180.f, 30.f)))
 			g_captureMenuKey = true;
 	}
 	EndAnimatedSection();
 
 	BeginAnimatedSection(2);
-	ImGui::Text("������� ����: %s", menu::bLightTheme ? "�������" : "Ҹ����");
-	if (ImGui::Button("������� ����", ImVec2(160.f, 30.f))) {
+	ImGui::Text("Текущая тема: %s", menu::bLightTheme ? "Светлая" : "Темная");
+	if (ImGui::Button("Сменить тему", ImVec2(160.f, 30.f))) {
 		menu::bLightTheme = !menu::bLightTheme;
 		config.markDirty();
 		LogRave(std::string("theme=") + (menu::bLightTheme ? "light" : "dark"));
 	}
-	ImGui::TextDisabled("������ ���� ����� ���������� ����� ����� ������");
+	ImGui::TextDisabled("Кнопка темы также закреплена внизу левой панели");
 
-	ImGui::Checkbox("���� ������������ �������", &menu::bToggleSound);
+	ImGui::Checkbox("Звук переключения модулей", &menu::bToggleSound);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	EndAnimatedSection();
@@ -955,11 +955,11 @@ static void DrawMiscTab() {
 static void DrawConfigTab() {
 	BeginAnimatedSection(0);
 
-	ImGui::TextDisabled("����: %s", config.configsDir.string().c_str());
+	ImGui::TextDisabled("Путь: %s", config.configsDir.string().c_str());
 
 	if (config.configFiles.empty()) {
 		selectedConfigIndex = -1;
-		ImGui::TextDisabled("���������� �������� ���� ���");
+		ImGui::TextDisabled("Сохраненных конфигов пока нет");
 	}
 	else {
 		if (selectedConfigIndex >= static_cast<int>(config.configFiles.size()))
@@ -979,52 +979,52 @@ static void DrawConfigTab() {
 
 	BeginAnimatedSection(1);
 	ImGui::SetNextItemWidth(220.f);
-	ImGui::InputTextWithHint("##cfgname", "��� �������", configName, sizeof(configName));
+	ImGui::InputTextWithHint("##cfgname", "Имя конфига", configName, sizeof(configName));
 	ImGui::SameLine();
-	if (ImGui::Button("���������", ImVec2(90.f, 30.f))) {
+	if (ImGui::Button("Сохранить", ImVec2(90.f, 30.f))) {
 		const std::string name = configName[0] != '\0' ? std::string(configName) : "config";
 		if (config.saveConfig(name)) {
-			g_configStatus = "������ �������: " + name;
+			g_configStatus = "Конфиг сохранен: " + name;
 			g_statusTime = std::chrono::steady_clock::now();
 			menu::lastConfigName = name;
 			selectedConfigIndex = -1;
 			config.refresh();
 		}
 		else {
-			g_configStatus = "������ ����������";
+			g_configStatus = "Ошибка сохранения";
 			g_statusTime = std::chrono::steady_clock::now();
 		}
 	}
 
 	const bool hasSelection = selectedConfigIndex >= 0 && selectedConfigIndex < static_cast<int>(config.configFiles.size());
 	ImGui::BeginDisabled(!hasSelection);
-	if (ImGui::Button("���������", ImVec2(120.f, 30.f))) {
+	if (ImGui::Button("Загрузить", ImVec2(120.f, 30.f))) {
 		if (config.loadConfig(config.configFiles[selectedConfigIndex])) {
-			g_configStatus = "������ ��������: " + config.configFiles[selectedConfigIndex];
+			g_configStatus = "Конфиг загружен: " + config.configFiles[selectedConfigIndex];
 			g_statusTime = std::chrono::steady_clock::now();
 			menu::lastConfigName = config.configFiles[selectedConfigIndex];
 			selectedConfigIndex = -1;
 		}
 		else {
-			g_configStatus = "������ ��������";
+			g_configStatus = "Ошибка загрузки";
 			g_statusTime = std::chrono::steady_clock::now();
 		}
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("�������", ImVec2(120.f, 30.f))) {
+	if (ImGui::Button("Удалить", ImVec2(120.f, 30.f))) {
 		if (config.deleteConfig(config.configFiles[selectedConfigIndex])) {
-			g_configStatus = "������ �����";
+			g_configStatus = "Конфиг удален";
 			g_statusTime = std::chrono::steady_clock::now();
 		}
 		else {
-			g_configStatus = "������ ��������";
+			g_configStatus = "Ошибка удаления";
 			g_statusTime = std::chrono::steady_clock::now();
 		}
 		selectedConfigIndex = -1;
 	}
 	ImGui::EndDisabled();
 	ImGui::SameLine();
-	if (ImGui::Button("��������", ImVec2(100.f, 30.f))) {
+	if (ImGui::Button("Обновить", ImVec2(100.f, 30.f))) {
 		config.refresh();
 		selectedConfigIndex = -1;
 	}
@@ -1034,12 +1034,12 @@ static void DrawConfigTab() {
 
 	for (int slot = 1; slot <= 5; ++slot) {
 		char slotLabel[32];
-		std::snprintf(slotLabel, sizeof(slotLabel), "���� %d", slot);
+		std::snprintf(slotLabel, sizeof(slotLabel), "Слот %d", slot);
 		if (ImGui::Button(slotLabel, ImVec2(70.f, 28.f))) {
 			char slotName[32];
 			std::snprintf(slotName, sizeof(slotName), "quick%d", slot);
 			if (config.saveConfig(slotName)) {
-				g_configStatus = std::string("������� ���������� � ") + slotName;
+				g_configStatus = std::string("Быстро сохранено в ") + slotName;
 				g_statusTime = std::chrono::steady_clock::now();
 				menu::lastConfigName = slotName;
 			}
@@ -1048,19 +1048,19 @@ static void DrawConfigTab() {
 			ImGui::SameLine();
 	}
 	ImGui::SameLine();
-	ImGui::TextDisabled("������� ���������� � 5 ������");
+	ImGui::TextDisabled("Быстрое сохранение в 5 слотов");
 
 
-	ToggleRow("##autosave", &menu::bAutoSaveConfig, menu::animAutoSave, "��������������");
+	ToggleRow("##autosave", &menu::bAutoSaveConfig, menu::animAutoSave, "Автосохранение");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
 	ImGui::SetNextItemWidth(200.f);
-	ImGui::SliderInt("�������� (��)", &options::autoSaveDelayMs, 500, 10000);
+	ImGui::SliderInt("Задержка (мс)", &options::autoSaveDelayMs, 500, 10000);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		config.markDirty();
-	ImGui::TextDisabled("�������������� ����� �������� �������� ����� ������ ���������.");
+	ImGui::TextDisabled("Автосохранение после задержки изменений.");
 	if (!menu::lastConfigName.empty()) {
-		ImGui::Text("��������� ������: %s", menu::lastConfigName.c_str());
+		ImGui::Text("Последний конфиг: %s", menu::lastConfigName.c_str());
 	}
 
 	if (!g_configStatus.empty()) {
@@ -1073,7 +1073,7 @@ static void DrawConfigTab() {
 			g_configStatus.clear();
 		}
 	}
-	ImGui::TextDisabled("��������� ��� �������������, ��������, �������, ����� � ����.");
+	ImGui::TextDisabled("Сохраняет все переключатели, значения, клавиши, цвета и тему.");
 	EndAnimatedSection();
 }
 
@@ -1179,7 +1179,7 @@ void guiStart() {
 		draw->AddRectFilled(btnPos, ImVec2(btnPos.x + btnSize.x, btnPos.y + btnSize.y), themeBg, 8.f);
 
 		const std::string themeLabel = std::string(menu::bLightTheme ? ICON_FA_SUN : ICON_FA_MOON) +
-			(menu::bLightTheme ? "  ����: �������" : "  ����: Ҹ����");
+			(menu::bLightTheme ? "  Тема: Светлая" : "  Тема: Темная");
 		ImFont* font = ImGui::GetFont();
 		const ImVec2 ts = font->CalcTextSizeA(16.f, FLT_MAX, 0.f, themeLabel.c_str());
 		draw->AddText(font, 16.f, ImVec2(btnPos.x + (btnSize.x - ts.x) * 0.5f, btnPos.y + (btnSize.y - ts.y) * 0.5f), themeText, themeLabel.c_str());

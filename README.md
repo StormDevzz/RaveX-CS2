@@ -1,160 +1,117 @@
 # RaveX_CS2
 
-Open external CS2 cheat/overlay written in C++20 for Visual Studio 2022 Enterprise (x64, DLL).
+Открытый учебный проект оверлея для CS2 на C++20 под Visual Studio 2022 (x64, DLL) с меню на DirectX 11 и Dear ImGui.
 
-## Project Structure
+> **Важно (отказ от ответственности):**
+> Этот проект сделан исключительно в учебных целях (изучение C++, DirectX 11, ImGui и устройства памяти). Если ты решишь собрать или запустить его в игре, ты делаешь это полностью на свой страх и риск. Автор не несет никакой ответственности за твой аккаунт, возможную блокировку (VAC или любой другой бан) и любые другие последствия. Лучше запускай и тестируй все только в локальной тренировке с ботами и с параметром `-insecure`.
 
-```
+## Структура проекта
+
+```text
 RaveX_CS2/
-├── main.cpp                 # DLL entry point, overlay loop
-├── RaveX.vcxproj            # Visual Studio 2022 project file
-├── RaveX.sln                # Solution file
-├── README.md                # This file
+├── main.cpp                  # Точка входа DLL и цикл оверлея
+├── RaveX.vcxproj             # Файл проекта Visual Studio 2022
+├── RaveX.sln                 # Решение Visual Studio
+├── README.md                 # Этот файл
 │
-├── combat/                  # Combat-related modules
-│   ├── aimbot.hpp           # Aimbot declarations
-│   ├── aimbot.cpp           # Aimbot implementation (head aim, RCS, target lock, instant kill)
-│   ├── triggerbot.hpp       # TriggerBot declarations
-│   ├── triggerbot.cpp       # TriggerBot implementation (instant fire on crosshair target)
-│   ├── autoknife.hpp        # AutoKnife declarations
-│   └── autoknife.cpp        # AutoKnife implementation (auto-switch to knife)
+├── combat/                   # Модули категории Combat
+│   ├── aimbot.hpp / .cpp     # Aimbot (наведение, FOV, плавность, проверка видимости)
+│   ├── triggerbot.hpp / .cpp # TriggerBot (авто-выстрел по прицелу)
+│   └── autoknife.hpp / .cpp  # AutoKnife (переключение на нож вблизи)
 │
-├── movement/                # Movement-related modules
-│   ├── movement.hpp         # BHop and Strafe declarations
-│   ├── bhop.cpp             # Auto BHop implementation
-│   └── strafe.cpp           # Air strafe implementation
+├── movement/                 # Модули категории Movement
+│   ├── movement.hpp          # Объявления BHop и Strafe
+│   ├── bhop.cpp              # BHop
+│   └── strafe.cpp            # Air Strafe
 │
-├── render/                  # Rendering and visual modules
-│   ├── visuals.hpp          # ESP, Chams, Tracers, ShotLine declarations
-│   ├── visuals.cpp          # ESP, Chams, Tracers, ShotLine implementation
-│   ├── overlay.hpp          # Overlay window and D3D11 declarations
-│   ├── overlay.cpp          # Overlay window and D3D11 implementation
-│   ├── norender.hpp         # NoRender module declarations
-│   ├── norender.cpp         # NoRender implementation (ConVar manipulation)
-│   ├── handfov.hpp          # HandFOV declarations
-│   ├── handfov.cpp          # HandFOV implementation (viewmodel offsets)
-│   ├── freelook.hpp         # FreeLook declarations
-│   └── freelook.cpp         # FreeLook implementation (third-person camera)
+├── render/                   # Визуальные модули и рендер
+│   ├── visuals.hpp / .cpp    # ESP, Chams, Tracers, Shot Line
+│   ├── overlay.hpp / .cpp    # Окно оверлея и DirectX 11
+│   ├── norender.hpp / .cpp   # No Flash, No Smoke, No Sky, No Fog, No Shadows и др.
+│   ├── handfov.hpp / .cpp    # HandFov (настройка положения и FOV рук)
+│   └── freelook.hpp / .cpp   # FreeLook (вид от третьего лица)
 │
-├── hud/                     # HUD overlay modules
-│   ├── hud.hpp              # FPS counter, Session timer, HitMark, Watermark declarations
-│   └── hud.cpp              # HUD overlay implementation
+├── hud/                      # Элементы HUD
+│   └── hud.hpp / .cpp        # FPS Counter, Session Timer, HitMark, Watermark
 │
-├── misc/                    # Miscellaneous modules
-│   ├── misc.hpp             # AutoTwerk declarations
-│   └── misc.cpp             # AutoTwerk implementation
+├── misc/                     # Разное
+│   └── misc.hpp / .cpp       # AutoTwerk и утилиты
 │
-├── ui/                      # User interface
-│   ├── gui.hpp              # ImGui menu declarations
-│   ├── gui_simple.cpp       # ImGui menu implementation (tabs, toggles, key binds, styling)
-│   └── fonts.hpp            # Font configuration
+├── ui/                       # Интерфейс меню
+│   ├── gui.hpp               # Заголовок меню
+│   ├── gui_simple.cpp        # Окно ImGui, вкладки, бинды, темы и анимации
+│   └── fonts.hpp             # Встроенные шрифты и иконки
 │
-├── core/                    # Core engine and utilities
-│   ├── cheat.hpp            # Main cheat loop declarations
-│   ├── cheat.cpp            # Main cheat loop implementation (entity iteration, aimbot trigger)
-│   ├── offsets.hpp          # Offsets class, ConVar cache, field offsets
-│   ├── offsets.cpp          # Offsets initialization, ConVar scanning
-│   ├── config.hpp           # Config save/load declarations
-│   ├── config.cpp           # Config serialization (JSON)
-│   ├── datatypes.hpp        # Data structures (Vec3, Vec2, Matrix, BoneJointPos, etc.)
-│   ├── datatypes.cpp        # Vector/matrix operators
-│   ├── math_utils.hpp       # Math utilities
-│   ├── math.cpp             # Math implementation
-│   ├── memory_utils.hpp     # Memory read/write declarations
-│   ├── memory_utils.cpp     # Memory read/write implementation
-│   ├── log.hpp              # Logging declarations
-│   ├── log.cpp              # Debug logging to file
-│   ├── paths.hpp            # Path utilities
-│   ├── signature_scanner.hpp# Pattern scanning declarations
-│   └── signature_scanner.cpp# Pattern scanning implementation
+├── core/                     # Ядро и вспомогательные модули
+│   ├── cheat.hpp / .cpp      # Основной цикл обработки сущностей и модулей
+│   ├── offsets.hpp / .cpp    # Загрузка оффсетов и кэш ConVar
+│   ├── config.hpp / .cpp     # Сохранение и загрузка конфигов в JSON
+│   ├── datatypes.hpp / .cpp  # Векторы, матрицы и структуры
+│   ├── math_utils.hpp / math.cpp
+│   ├── memory_utils.hpp / .cpp
+│   ├── log.hpp / .cpp        # Логирование в файл
+│   ├── paths.hpp             # Пути к конфигам, логам и оффсетам
+│   └── signature_scanner.hpp / .cpp
 │
-├── imgui/                   # Dear ImGui (third-party)
-│   ├── imgui.hpp
-│   ├── imgui.cpp
-│   ├── imgui_draw.cpp
-│   ├── imgui_widgets.cpp
-│   ├── imgui_tables.cpp
-│   ├── imgui_demo.cpp
-│   ├── imgui_internal.hpp
-│   ├── imgui_impl_dx11.hpp
-│   ├── imgui_impl_dx11.cpp
-│   ├── imgui_impl_win32.hpp
-│   ├── imgui_impl_win32.cpp
-│   ├── imconfig.hpp
-│   ├── imstb_rectpack.hpp
-│   ├── imstb_textedit.hpp
-│   └── imstb_truetype.hpp
-│
+├── imgui/                    # Dear ImGui
 └── third_party/
-    └── json.hpp             # JSON for Modern C++ (header-only)
+    └── json.hpp              # nlohmann/json
 ```
 
-## Features
+## Что есть внутри
 
-### Combat Tab
-- **Aimbot** - Head/Neck/Chest/Smart bone targeting, FOV radius, smooth aim, deadzone, max distance, hit chance, dynamic FOV, visible check, target lock, instant kill (auto-fire when on target), RCS compensation
-- **TriggerBot** - Instant fire when crosshair is on enemy, configurable delay, visible check option, instant kill (aims to head before shooting)
-- **AntiAim** - Yaw spin speed, pitch offset
-- **AutoKnife** - Auto-switch to knife when enemy is within distance
+### Combat
+- **Aimbot** - выбор кости (голова, шея, грудь, умный режим), радиус FOV, плавность, мертвая зона, максимальная дистанция, динамический FOV, проверка видимости и фиксация цели.
+- **TriggerBot** - выстрел при наведении прицела на противника, настройка задержки и проверка видимости.
+- **AntiAim** - настройка скорости вращения (Yaw) и смещения наклона (Pitch).
+- **AutoKnife** - автоматическое переключение на нож, когда противник рядом.
 
-### Render Tab
-- **ESP** - 2D box (fill, lines, rounding), 3D box, skeleton, health bar, player name, view direction, team filter
-- **Tracers** - Lines from crosshair to enemy head, team filter
-- **Shot Line** - Bullet trajectory line with impact marker (head/neck/body colors)
-- **Chams** - Filled model coloring (Neon, Glass, Wireframe, Flat styles), players/weapons/bomb, visible and occluded colors
-- **NoFlash** - Removes flashbang effect
-- **NoSmoke** - Removes smoke grenades
-- **NoSky** - Disables sky rendering (r_sky)
-- **NoFog** - Disables fog (fog_enable, fog_override)
-- **NoShadows** - Disables shadows (r_shadows, cl_csm_cascade_count)
-- **Low Poly Models** - Reduces model LOD (cl_lod)
-- **Disable Post Processing** - Disables post-processing (mat_postprocess_enable)
-- **No Ragdolls** - Disables ragdolls (cl_ragdoll_enable, phys_ragdoll)
-- **HitMark** - Animated crosshair hitmarker on enemy damage
-- **HandFov** - Viewmodel FOV and offset adjustment
-- **FreeLook** - Third-person camera (requires sv_cheats)
+### Render
+- **Chams** - 4 стиля отрисовки (Неон, Стекло, Сетка, Плоский), раздельные цвета для видимых целей и целей за стеной, подсветка оружия и бомбы.
+- **HandFov** - настройка FOV и смещения рук (X / Y / Z).
+- **FreeLook** - камера от третьего лица с настройкой дистанции и углов (в тренировке с ботами нужен `sv_cheats 1`).
+- **ESP** - 2D/3D-боксы, заливка, скругление, скелет, полоса здоровья, ник, направление взгляда и фильтр команд.
+- **Tracers** - линии от прицела к голове цели.
+- **Shot Line** - траектория выстрела с отметкой попадания.
+- **NoRender (`render/norender.cpp`)** - No Flash, No Smoke, No Sky, No Fog, No Shadows, Low Poly Models, Disable Post Processing, No Ragdolls.
+- **HitMark** - анимированный маркер попадания в центре экрана.
 
-### Movement Tab
-- **BHop** - Auto jump on ground contact
-- **Strafe** - Air strafe with A/D based on mouse movement
+### Movement
+- **BHop** - автоматический прыжок при касании земли.
+- **Strafe** - авто-стрейф A/D в воздухе по движению мыши.
 
-### HUD Tab
-- **FPS Counter** - FPS overlay in top-left corner
-- **Session Timer** - Session time overlay in top-right corner
-- **Watermark** - RaveX version watermark with logo in top-left corner (framed)
+### HUD
+- **FPS Counter** - счетчик FPS в левом верхнем углу.
+- **Session Timer** - таймер текущей сессии в правом верхнем углу.
+- **Watermark** - водяной знак RaveX.
 
-### Misc Tab
-- **AutoTwerk** - Auto crouch spam with detectable crouch key
-- Menu key binding, theme switching (light/dark), toggle sound
+### Misc и Config
+- **AutoTwerk** - авто-присед с автоопределением твоей клавиши приседа.
+- Смена клавиши открытия меню (по умолчанию `Insert`), переключение светлой/темной темы и звук переключения модулей.
+- Сохранение и загрузка конфигов в JSON, 5 быстрых слотов и автосохранение.
 
-### Config Tab
-- Save/load configurations (JSON), 5 quick-save slots, auto-save with delay
+## Как собрать
 
-## Build Instructions
+1. Установи Visual Studio 2022 с компонентами для разработки на C++ под Windows.
+2. Открой `RaveX.sln` в Visual Studio.
+3. Выбери конфигурацию **Release** и платформу **x64**.
+4. Собери решение (`Build -> Build Solution`) или запусти через консоль:
+   ```powershell
+   MSBuild RaveX.sln /p:Configuration=Release /p:Platform=x64
+   ```
+5. Готовая библиотека появится по пути `x64\Release\RaveX.dll`.
 
-1. Open `RaveX.sln` in Visual Studio 2022 Enterprise
-2. Select configuration: **Release**, platform: **x64**
-3. Build: `Build > Build Solution` or `MSBuild RaveX.sln /p:Configuration=Release /p:Platform=x64`
-4. Output: `x64\Release\RaveX.dll`
+## Оффсеты
 
-## Offsets
+Оффсеты подгружаются из JSON-дампов в папке:
+`C:\Users\<ТвойПользователь>\Documents\RaveX\Offsets\`
 
-Offsets are loaded from JSON dumps placed in:
-`C:\Users\<User>\Documents\RaveX\Offsets\`
+Нужные файлы:
+- `offsetsDump.json` - базовые оффсеты (`viewMatrix`, `entityList` и т.д.).
+- `clientDump.json` - оффсеты полей клиента (`m_iHealth`, `m_iTeamNum` и т.д.).
 
-Required files:
-- `offsetsDump.json` - Base offsets (viewMatrix, entityList, etc.)
-- `clientDump.json` - Client field offsets (m_iHealth, m_iTeamNum, m_bGlowing, etc.)
+## Требования
 
-## Requirements
-
-- Visual Studio 2022 Enterprise
-- Windows 10/11
-- CS2 (Counter-Strike 2) installed via Steam
-
-## Notes
-
-- All source files use `.hpp` extension for C++ headers
-- No comments in source code (stripped for repository release)
-- External cheat - runs as DLL overlay, does not modify game memory directly for aimbot (writes view angles via memory)
-- ConVar manipulation used for NoRender modules (fog, shadows, post-processing, etc.)
+- Windows 10 / 11 (x64)
+- Visual Studio 2022 (MSVC C++20)
+- Установленная CS2 в Steam
