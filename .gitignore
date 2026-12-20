@@ -1,0 +1,36 @@
+# Build outputs
+x64/
+Debug/
+Release/
+obj/
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+*.idb
+*.pdb
+*.log
+*.tlog
+
+# Visual Studio
+.vs/
+*.suo
+*.users
+*.sln.docstates
+opencv_*.dll
+
+# Local offset dumps (user-specific)
+Documents/RaveX/Offsets/
+*.json
+
+# Debug logs
+ravex_debug.log
+
+# IDE
+.idea/
+*.code-workspace
+
+# OS
+Thumbs.db
+.DS_Store
