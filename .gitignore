@@ -23,6 +23,8 @@ opencv_*.dll
 # Local offset dumps (user-specific)
 Documents/RaveX/Offsets/
 *.json
+!offsets/
+!offsets/*.json
 
 # Debug logs
 ravex_debug.log

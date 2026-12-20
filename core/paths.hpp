@@ -39,11 +39,30 @@ namespace ravex {
 		return result;
 	}
 
+	inline std::filesystem::path LocalAppDataDir() {
+		wchar_t buffer[MAX_PATH]{};
+		const DWORD length = GetEnvironmentVariableW(L"LOCALAPPDATA", buffer, MAX_PATH);
+		if (length > 0 && length < MAX_PATH)
+			return std::filesystem::path(buffer);
+
+		PWSTR wide = nullptr;
+		std::filesystem::path result;
+		if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &wide)) && wide != nullptr)
+			result = wide;
+		if (wide != nullptr)
+			CoTaskMemFree(wide);
+		return result;
+	}
+
 	inline std::filesystem::path DataDir() {
+		const std::filesystem::path localAppData = LocalAppDataDir();
+		if (!localAppData.empty())
+			return localAppData / L"RaveX" / L"Data";
+
 		const std::filesystem::path profile = UserProfileDir();
 		if (profile.empty())
 			return {};
-		return profile / L"cs2_ravex";
+		return profile / L"AppData" / L"Local" / L"RaveX" / L"Data";
 	}
 
 	inline std::filesystem::path ConfigsDir() {

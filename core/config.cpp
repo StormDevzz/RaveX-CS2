@@ -116,14 +116,14 @@ bool Config::initialize() {
 		if (copied > 0)
 			LogRave(std::format("config: migrated {} file(s) from old {} folder", copied, label));
 	};
+	const std::filesystem::path legacyProfile = ravex::UserProfileDir();
+	if (!legacyProfile.empty()) {
+		migrateFiles(legacyProfile / L"cs2_ravex" / L"Configs", configsDir, "cs2_ravex\\Configs");
+	}
 	const std::filesystem::path legacyRaveX = ravex::LegacyRaveXDir();
-	const std::filesystem::path legacyVireless = ravex::LegacyVirelessDir();
 	if (!legacyRaveX.empty()) {
 		migrateFiles(legacyRaveX / L"Configs", configsDir, "Documents\\RaveX\\Configs");
-		migrateFiles(legacyRaveX / L"Offsets", offsetsDir, "Documents\\RaveX\\Offsets");
 	}
-	if (!legacyVireless.empty())
-		migrateFiles(legacyVireless / L"Offsets", offsetsDir, "Documents\\Vireless\\Offsets");
 
 
 	const std::filesystem::path iconsReadme = iconsDir / L"README.txt";

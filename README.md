@@ -54,6 +54,9 @@ RaveX_CS2/
 │   └── signature_scanner.hpp / .cpp
 │
 ├── imgui/                    # Dear ImGui
+├── offsets/                  # Готовые JSON-дампы оффсетов
+│   ├── offsetsDump.json
+│   └── clientDump.json
 └── third_party/
     └── json.hpp              # nlohmann/json
 ```
@@ -103,12 +106,28 @@ RaveX_CS2/
 
 ## Оффсеты
 
-Оффсеты подгружаются из JSON-дампов в папке:
-`C:\Users\<ТвойПользователь>\Documents\RaveX\Offsets\`
+Готовые файлы оффсетов уже лежат в репозитории в папке `offsets/`:
+- `offsets/offsetsDump.json` - базовые оффсеты (`viewMatrix`, `entityList` и т.д.).
+- `offsets/clientDump.json` - оффсеты полей клиента (`m_iHealth`, `m_iTeamNum` и т.д.).
 
-Нужные файлы:
-- `offsetsDump.json` - базовые оффсеты (`viewMatrix`, `entityList` и т.д.).
-- `clientDump.json` - оффсеты полей клиента (`m_iHealth`, `m_iTeamNum` и т.д.).
+Перед запуском скопируй оба файла (`offsetsDump.json` и `clientDump.json`) в папку:
+`%LOCALAPPDATA%\RaveX\Data\Offsets\`
+
+Полный путь на Windows выглядит так:
+`C:\Users\<ТвойПользователь>\AppData\Local\RaveX\Data\Offsets\`
+
+Если папка еще не создана, просто создай ее вручную (или она появится после первого запуска).
+
+## Как запустить (инжект DLL)
+
+Проект собирается в обычную 64-битную DLL (`x64\Release\RaveX.dll`), поэтому для запуска в локальной тренировке понадобится любой x64 DLL-инжектор, например [Extreme Injector](https://github.com/master131/ExtremeInjector).
+
+1. Скопируй `offsetsDump.json` и `clientDump.json` из папки `offsets/` проекта в `%LOCALAPPDATA%\RaveX\Data\Offsets\`.
+2. Запусти CS2 в локальном тестовом режиме с параметром запуска `-insecure` (тренировка с ботами).
+3. Открой [Extreme Injector](https://github.com/master131/ExtremeInjector), выбери процесс `cs2.exe`, добавь собранный файл `x64\Release\RaveX.dll` и нажми `Inject`.
+4. В игре нажми `Insert`, чтобы открыть или скрыть меню.
+
+> Примечание: антивирусы часто ругаются на DLL-инжекторы, потому что они работают с памятью процессов. Если будешь скачивать Extreme Injector, бери его только с официального GitHub-репозитория по ссылке выше.
 
 ## Требования
 
