@@ -3,7 +3,7 @@
 #include <d3d11.h>
 #include <algorithm>
 #include <chrono>
-#include <cmath>
+#include <cctype>
 #include <cstdio>
 #include <format>
 #include <string>
@@ -15,6 +15,7 @@
 #include "memory_utils.hpp"
 #include "offsets.hpp"
 #include "options.hpp"
+#include "version.hpp"
 
 extern ID3D11ShaderResourceView* g_menuLogoTexture;
 
@@ -34,6 +35,7 @@ HitMarkTrack g_hitTrack[kMaxHitTrack]{};
 struct HitMarkEvent {
 	std::chrono::steady_clock::time_point time{};
 	int type = 0;
+	bool knife = false;
 };
 std::vector<HitMarkEvent> g_hitEvents;
 
@@ -45,6 +47,15 @@ std::chrono::steady_clock::time_point g_hitLastScan = std::chrono::steady_clock:
 
 ImDrawList* BgDrawList() {
 	return ImGui::GetBackgroundDrawList();
+}
+
+ImVec2 HudAnchor(int corner, float w, float h) {
+	switch (corner) {
+	case 1: return ImVec2(offsets.windowWidth - w - 20.f, 20.f);
+	case 2: return ImVec2(20.f, offsets.windowHeight - h - 20.f);
+	case 3: return ImVec2(offsets.windowWidth - w - 20.f, offsets.windowHeight - h - 20.f);
+	default: return ImVec2(20.f, 20.f);
+	}
 }
 
 }
@@ -72,6 +83,10 @@ void updateHitMark(game::CSplayerPawn& localPlayerPawn) {
 		}
 		g_hitLastShotsFired = shots;
 	}
+	if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 || (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0) {
+		g_hitHaveShot = true;
+		g_hitLastShotTime = now;
+	}
 
 
 	if (now - g_hitLastScan < std::chrono::milliseconds(20))
@@ -80,6 +95,29 @@ void updateHitMark(game::CSplayerPawn& localPlayerPawn) {
 
 	const bool recentShot = g_hitHaveShot && now - g_hitLastShotTime <= std::chrono::milliseconds(1000);
 	const int localTeam = localPlayerPawn.teamNum;
+	bool localKnife = false;
+	if (offsets.fields.weaponServices != 0 && offsets.fields.activeWeapon != 0 && offsets.fields.entityIdentity != 0 && offsets.fields.designerName != 0) {
+		const uintptr_t ws = mem.Read<uintptr_t>(localPlayerPawn.pawn + offsets.fields.weaponServices);
+		if (ws != 0) {
+			const uint32_t handle = mem.Read<uint32_t>(ws + offsets.fields.activeWeapon);
+			const uintptr_t weapon = offsets.getEntityByIndex(handle);
+			if (weapon != 0) {
+				const uintptr_t ident = mem.Read<uintptr_t>(weapon + offsets.fields.entityIdentity);
+				if (ident != 0) {
+					const uintptr_t namePtr = mem.Read<uintptr_t>(ident + offsets.fields.designerName);
+					if (namePtr != 0) {
+						char name[64]{};
+						if (mem.ReadRaw(namePtr, name, sizeof(name) - 1)) {
+							name[sizeof(name) - 1] = '\0';
+							std::string lower = name;
+							std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c){ return static_cast<char>(std::tolower(c)); });
+							localKnife = lower.find("knife") != std::string::npos || lower.find("bayonet") != std::string::npos;
+						}
+					}
+				}
+			}
+		}
+	}
 	bool seen[kMaxHitTrack]{};
 
 	constexpr int kMaxEntities = 64;
@@ -133,7 +171,7 @@ void updateHitMark(game::CSplayerPawn& localPlayerPawn) {
 				headshot = true;
 			if (recentShot && menu::bEnableHitMark) {
 				const int type = kill ? 2 : (headshot ? 1 : 0);
-				g_hitEvents.push_back(HitMarkEvent{ now, type });
+				g_hitEvents.push_back(HitMarkEvent{ now, type, localKnife });
 				if (g_hitEvents.size() > 16)
 					g_hitEvents.erase(g_hitEvents.begin());
 				LogRave(std::format("hitmark: pawn=0x{:X} dmg={} hp={} head={} kill={}",
@@ -150,28 +188,29 @@ void updateHitMark(game::CSplayerPawn& localPlayerPawn) {
 }
 
 void drawWatermark() {
-	const float cx = 20.f;
-	const float cy = 20.f;
-	ImDrawList* drawList = ImGui::GetBackgroundDrawList();
-
-
 	const float logoSize = 20.f;
-	const float logoX = cx + 6.f;
 	bool hasLogo = (g_menuLogoTexture != nullptr);
 
 	ImFont* font = ImGui::GetFont();
-	const char* versionText = "RaveX v2.18";
+	const char* versionText = "RaveX v" RAVEX_VERSION;
 	const ImVec2 textSize = font->CalcTextSizeA(14.f, FLT_MAX, 0.f, versionText);
-	const float textX = hasLogo ? cx + 6.f + logoSize + 10.f : cx + 8.f;
-
 
 	float boxW = (hasLogo ? logoSize + 10.f : 8.f) + textSize.x + 16.f;
 	float boxH = std::max(logoSize, textSize.y) + 10.f;
+
+	const ImVec2 anchor = HudAnchor(options::hudWatermarkPos, boxW, boxH);
+	const float cx = anchor.x;
+	const float cy = anchor.y + 4.f;
+
+	const float logoX = cx + 6.f;
+	const float textX = hasLogo ? cx + 6.f + logoSize + 10.f : cx + 8.f;
+
+	ImDrawList* drawList = ImGui::GetBackgroundDrawList();
+
 	ImVec2 boxMin(cx, cy - 4.f);
 	ImVec2 boxMax(cx + boxW, cy - 4.f + boxH);
 	drawList->AddRectFilled(boxMin, boxMax, IM_COL32(15, 17, 23, 200), 6.f);
 	drawList->AddRect(boxMin, boxMax, IM_COL32(255, 140, 0, 220), 6.f, 0x0F, 1.5f);
-
 
 	const float logoY = boxMin.y + (boxH - logoSize) * 0.5f;
 	const float textY = boxMin.y + (boxH - textSize.y) * 0.5f;
@@ -209,7 +248,35 @@ void drawHitMark() {
 		ImVec4 col = base;
 		float radius = 14.f + 10.f * t;
 		float thickness = 2.6f;
-		if (g_hitEvents[i].type == 1) {
+		if (g_hitEvents[i].knife) {
+			const float slashLen = 18.f + 16.f * t;
+			const float alpha = std::clamp(fade, 0.f, 1.f);
+			const ImVec4 slashCol = (g_hitEvents[i].type == 2)
+				? ImVec4(1.f, 0.25f, 0.45f, alpha)
+				: ImVec4(0.20f, 1.f, 0.85f, alpha);
+			const ImVec4 glowCol(slashCol.x, slashCol.y, slashCol.z, alpha * 0.35f);
+			const ImU32 uSlash = ImGui::ColorConvertFloat4ToU32(slashCol);
+			const ImU32 uGlow = ImGui::ColorConvertFloat4ToU32(glowCol);
+			const ImU32 uCore = IM_COL32(255, 255, 255, static_cast<int>(alpha * 230.f));
+
+			drawList->AddLine(ImVec2(cx - slashLen, cy - slashLen * 0.65f), ImVec2(cx + slashLen, cy + slashLen * 0.65f), uGlow, 7.f);
+			drawList->AddLine(ImVec2(cx - slashLen, cy - slashLen * 0.65f), ImVec2(cx + slashLen, cy + slashLen * 0.65f), uSlash, 3.2f);
+			drawList->AddLine(ImVec2(cx - slashLen * 0.85f, cy + slashLen * 0.55f), ImVec2(cx + slashLen * 0.85f, cy - slashLen * 0.55f), uGlow, 5.5f);
+			drawList->AddLine(ImVec2(cx - slashLen * 0.85f, cy + slashLen * 0.55f), ImVec2(cx + slashLen * 0.85f, cy - slashLen * 0.55f), uSlash, 2.4f);
+
+			const float d = 7.f + 10.f * t;
+			drawList->AddQuad(
+				ImVec2(cx, cy - d),
+				ImVec2(cx + d, cy),
+				ImVec2(cx, cy + d),
+				ImVec2(cx - d, cy),
+				uCore, 1.8f);
+			if (g_hitEvents[i].type == 2)
+				drawList->AddCircle(ImVec2(cx, cy), slashLen * 0.9f, uSlash, 28, 2.2f);
+			++i;
+			continue;
+		}
+		else if (g_hitEvents[i].type == 1) {
 			col = ImVec4(1.f, 0.55f, 0.1f, 1.f);
 			radius += 3.f;
 			thickness = 3.0f;
@@ -254,7 +321,7 @@ void drawSessionTimerHud(const std::string& text) {
 	const float width = padX * 2.f + textWidth;
 	const float height = padY * 2.f + std::max(labelExtent.y, timeExtent.y);
 
-	const ImVec2 pos(offsets.windowWidth - width - 20.f, 20.f);
+	const ImVec2 pos = HudAnchor(options::hudSessionTimerPos, width, height);
 	const ImVec2 end(pos.x + width, pos.y + height);
 	ImDrawList* drawList = BgDrawList();
 
@@ -294,7 +361,7 @@ void drawFpsHud(int fps) {
 	const float width = padX * 2.f + textWidth;
 	const float height = padY * 2.f + std::max(labelExtent.y, valueExtent.y);
 
-	const ImVec2 pos(20.f, 20.f);
+	const ImVec2 pos = HudAnchor(options::hudFpsPos, width, height);
 	const ImVec2 end(pos.x + width, pos.y + height);
 	ImDrawList* drawList = BgDrawList();
 

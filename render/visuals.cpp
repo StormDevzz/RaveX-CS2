@@ -931,9 +931,9 @@ namespace {
 		outLabel[0] = '\0';
 		if (name == nullptr || name[0] == '\0')
 			return 0;
-		if (std::strcmp(name, "planted_c4") == 0) {
+		if (std::strcmp(name, "planted_c4") == 0 || std::strcmp(name, "c4_planted") == 0) {
 			std::snprintf(outLabel, 24, "C4 [PLANTED]");
-			return 2;
+			return 3;
 		}
 		if (std::strcmp(name, "weapon_c4") == 0) {
 			std::snprintf(outLabel, 24, "C4");
@@ -974,7 +974,7 @@ namespace {
 		const auto& f = offsets.fields;
 		if (offsets.entityList == 0 || f.entityIdentity == 0 || f.designerName == 0)
 			return;
-		for (uint32_t index = 1; index < 1024 && g_chamsWorldCount < kMaxChamsWorld; ++index) {
+		for (uint32_t index = 1; index < 2048 && g_chamsWorldCount < kMaxChamsWorld; ++index) {
 			bool cached = false;
 			for (size_t c = 0; c < g_chamsWorldCount; ++c) {
 				if (g_chamsWorld[c].index == static_cast<int>(index)) {
@@ -1131,12 +1131,13 @@ void endChamsFrame(const Matrix& viewMatrix) {
 		for (size_t i = 0; i < g_chamsWorldCount; ++i) {
 			const ChamsWorldEntry& entry = g_chamsWorld[i];
 			const bool isWeapon = (entry.kind == 1 && menu::bChamsWeapons);
-			const bool isBomb = (entry.kind == 2 && menu::bChamsBomb);
+			const bool isPlantedBomb = (entry.kind == 3 && menu::bChamsBomb);
+			const bool isBomb = ((entry.kind == 2 || entry.kind == 3) && menu::bChamsBomb);
 			if (!isWeapon && !isBomb)
 				continue;
 
 
-			if (f.ownerEntity != 0) {
+			if (!isPlantedBomb && f.ownerEntity != 0) {
 				const uint32_t owner = mem.Read<uint32_t>(entry.entity + f.ownerEntity);
 				if (owner != 0 && owner != 0xFFFFFFFFu)
 					continue;
@@ -1152,26 +1153,53 @@ void endChamsFrame(const Matrix& viewMatrix) {
 
 			const ImU32 fillCol = ImGui::ColorConvertFloat4ToU32(color);
 			const ImU32 outlineCol = IM_COL32(15, 17, 23, 220);
-			const float r = isBomb ? 7.f : 4.5f;
-			draw->AddQuadFilled(
-				ImVec2(screenPos.x, screenPos.y - r),
-				ImVec2(screenPos.x + r, screenPos.y),
-				ImVec2(screenPos.x, screenPos.y + r),
-				ImVec2(screenPos.x - r, screenPos.y),
-				fillCol);
-			draw->AddQuad(
-				ImVec2(screenPos.x, screenPos.y - r),
-				ImVec2(screenPos.x + r, screenPos.y),
-				ImVec2(screenPos.x, screenPos.y + r),
-				ImVec2(screenPos.x - r, screenPos.y),
-				outlineCol, 1.5f);
+			if (isBomb) {
+				const float px = ComputePixelsPerUnit(viewMatrix, worldPos);
+				const float boxW = std::clamp(px * 10.f, 10.f, 26.f);
+				const float boxH = std::clamp(px * 7.f, 8.f, 20.f);
+				const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 6.f);
+				const ImU32 glowCol = IM_COL32(
+					static_cast<int>(std::clamp(color.x, 0.f, 1.f) * 255.f),
+					static_cast<int>(std::clamp(color.y, 0.f, 1.f) * 255.f),
+					static_cast<int>(std::clamp(color.z, 0.f, 1.f) * 255.f),
+					static_cast<int>((0.25f + 0.25f * pulse) * 255.f));
+				const ImVec2 bMin(screenPos.x - boxW, screenPos.y - boxH);
+				const ImVec2 bMax(screenPos.x + boxW, screenPos.y + boxH);
+				draw->AddRectFilled(ImVec2(bMin.x - 4.f, bMin.y - 4.f), ImVec2(bMax.x + 4.f, bMax.y + 4.f), glowCol, 5.f);
+				draw->AddRectFilled(bMin, bMax, fillCol, 3.f);
+				draw->AddRect(bMin, bMax, outlineCol, 3.f, 0, 1.8f);
+				if (isPlantedBomb)
+					draw->AddCircle(screenPos, std::max(boxW, boxH) + 4.f + 5.f * pulse, fillCol, 24, 1.8f);
+				if (entry.label[0] != '\0') {
+					const float fs = 14.f;
+					const ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0.f, entry.label);
+					const ImVec2 tp(screenPos.x - ts.x * 0.5f, bMax.y + 4.f);
+					draw->AddText(font, fs, ImVec2(tp.x + 1.f, tp.y + 1.f), outlineCol, entry.label);
+					draw->AddText(font, fs, tp, fillCol, entry.label);
+				}
+			}
+			else {
+				const float r = 4.5f;
+				draw->AddQuadFilled(
+					ImVec2(screenPos.x, screenPos.y - r),
+					ImVec2(screenPos.x + r, screenPos.y),
+					ImVec2(screenPos.x, screenPos.y + r),
+					ImVec2(screenPos.x - r, screenPos.y),
+					fillCol);
+				draw->AddQuad(
+					ImVec2(screenPos.x, screenPos.y - r),
+					ImVec2(screenPos.x + r, screenPos.y),
+					ImVec2(screenPos.x, screenPos.y + r),
+					ImVec2(screenPos.x - r, screenPos.y),
+					outlineCol, 1.5f);
 
-			if (entry.label[0] != '\0') {
-				const float fs = isBomb ? 14.f : 12.f;
-				const ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0.f, entry.label);
-				const ImVec2 tp(screenPos.x - ts.x * 0.5f, screenPos.y + r + 2.f);
-				draw->AddText(font, fs, ImVec2(tp.x + 1.f, tp.y + 1.f), outlineCol, entry.label);
-				draw->AddText(font, fs, tp, fillCol, entry.label);
+				if (entry.label[0] != '\0') {
+					const float fs = 12.f;
+					const ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0.f, entry.label);
+					const ImVec2 tp(screenPos.x - ts.x * 0.5f, screenPos.y + r + 2.f);
+					draw->AddText(font, fs, ImVec2(tp.x + 1.f, tp.y + 1.f), outlineCol, entry.label);
+					draw->AddText(font, fs, tp, fillCol, entry.label);
+				}
 			}
 		}
 	}
